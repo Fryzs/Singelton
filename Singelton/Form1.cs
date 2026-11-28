@@ -7,6 +7,7 @@
         public Form1()
         {
             InitializeComponent();
+            UiTheme.Theme.Apply(this);
             Text = BaseTitle;
             Logger.OnLog += Logger_OnLog;
             FormClosed += (_, _) => Logger.OnLog -= Logger_OnLog;
