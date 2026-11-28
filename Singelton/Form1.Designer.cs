@@ -65,7 +65,6 @@
             textBox2.Name = "textBox2";
             textBox2.Size = new Size(117, 67);
             textBox2.TabIndex = 2;
-            textBox2.TextChanged += textBox2_TextChanged;
             // 
             // label2
             // 
@@ -155,7 +154,6 @@
             label1.Size = new Size(69, 15);
             label1.TabIndex = 1;
             label1.Text = "DbManager";
-            label1.Click += label1_Click;
             // 
             // panel3
             // 
@@ -204,7 +202,6 @@
             Controls.Add(panel1);
             Name = "Form1";
             Text = "Form1";
-            Load += Form1_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             panel2.ResumeLayout(false);

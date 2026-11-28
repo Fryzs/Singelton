@@ -1,32 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Singelton
+﻿namespace Singelton
 {
-    public class DbManager
+    /// <summary>Одинак-імітація менеджера бази даних: журналює запити та зберігає їх у документ.</summary>
+    public sealed class DbManager
     {
-        private static DbManager _instance;
-        private static readonly object _lock = new object();
+        private static readonly Lazy<DbManager> _instance = new(() => new DbManager());
 
-        public string ConnectionString { get; set; } = "ExampleConection";
+        public string ConnectionString { get; set; } = "ExampleConnection";
 
         private DbManager() { }
 
-        public static DbManager Instance
-        {
-            get
-            {
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new DbManager();
-                    return _instance;
-                }
-            }
-        }
+        public static DbManager Instance => _instance.Value;
 
         public void Connect()
         {
@@ -39,5 +22,4 @@ namespace Singelton
             DocumentSaver.Instance.Save(query);
         }
     }
-
 }

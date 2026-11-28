@@ -1,43 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Singelton
+﻿namespace Singelton
 {
-    public class Logger
+    /// <summary>Одинак-журнал: дописує повідомлення з часом у log.txt поруч із програмою.</summary>
+    public sealed class Logger
     {
-        private static Logger _instance;
-        private static readonly object _lock = new object();
+        // Lazy<T> гарантує одне створення навіть з кількох потоків без ручного lock.
+        private static readonly Lazy<Logger> _instance = new(() => new Logger());
 
-        public static event Action<string> OnLog;
+        /// <summary>Сповіщення про кожен новий запис (раніше подія ніколи не викликалась).</summary>
+        public static event Action<string>? OnLog;
 
-
+        private readonly object _fileLock = new();
         private readonly string _file;
 
         private Logger()
         {
-            _file = "log.txt";
+            _file = Path.Combine(AppContext.BaseDirectory, "log.txt");
         }
 
-        public static Logger Instance
-        {
-            get
-            {
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new Logger();
-                    return _instance;
-                }
-            }
-        }
+        public static Logger Instance => _instance.Value;
 
         public void Log(string msg)
         {
             string line = $"{DateTime.Now:HH:mm:ss} {msg}";
-            File.AppendAllText(_file, line + Environment.NewLine);
+            lock (_fileLock)
+            {
+                File.AppendAllText(_file, line + Environment.NewLine);
+            }
+            OnLog?.Invoke(line);
         }
     }
 }

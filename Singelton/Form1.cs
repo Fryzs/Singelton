@@ -1,14 +1,19 @@
-namespace Singelton
+﻿namespace Singelton
 {
     public partial class Form1 : Form
     {
+        private const string BaseTitle = "Singleton";
+
         public Form1()
         {
             InitializeComponent();
+            Text = BaseTitle;
             Logger.OnLog += Logger_OnLog;
-
+            FormClosed += (_, _) => Logger.OnLog -= Logger_OnLog;
         }
 
+        // Останній запис журналу показується в заголовку вікна — так видно,
+        // що кожен одинак справді спрацював.
         private void Logger_OnLog(string line)
         {
             if (InvokeRequired)
@@ -16,73 +21,59 @@ namespace Singelton
                 BeginInvoke(new Action(() => Logger_OnLog(line)));
                 return;
             }
-
-
+            Text = $"{BaseTitle} — {line}";
         }
-        private void label1_Click(object sender, EventArgs e)
+
+        private bool RequireText(TextBox box, string message)
         {
-
+            if (!string.IsNullOrWhiteSpace(box.Text)) return true;
+            MessageBox.Show(this, message, BaseTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            box.Focus();
+            return false;
         }
 
-        private void Form1_Load(object sender, EventArgs e)
+        private void Run(Action action)
         {
-
+            try
+            {
+                action();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, "Помилка запису файлу", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
-        private void button4_Click(object sender, EventArgs e)
-        {
-            DbManager.Instance.Execute("Delete table");
-        }
-
-        private void textBox2_TextChanged(object sender, EventArgs e)
-        {
-
-        }
+        // ─── DocumentSaver ──────────────────────────────────────────────────────
 
         private void button1_Click(object sender, EventArgs e)
         {
-            string content = textBox2.Text;
-
-            if (string.IsNullOrWhiteSpace(content))
-            {
-                MessageBox.Show("���� ����� ��� ����������.");
-                return;
-            }
-
-            DocumentSaver.Instance.Save(content);
+            if (!RequireText(textBox2, "Немає вмісту для збереження.")) return;
+            Run(() => DocumentSaver.Instance.Save(textBox2.Text));
         }
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-            DbManager.Instance.Execute("Create table");
-        }
+        // ─── DbManager ──────────────────────────────────────────────────────────
 
-        private void button7_Click(object sender, EventArgs e)
-        {
+        private void button2_Click(object sender, EventArgs e) => Run(() => DbManager.Instance.Execute("Create table"));
 
-        }
+        private void button3_Click(object sender, EventArgs e) => Run(() => DbManager.Instance.Execute("Update table"));
 
+        private void button4_Click(object sender, EventArgs e) => Run(() => DbManager.Instance.Execute("Delete table"));
+
+        // execute — запит з поля на панелі DbManager (раніше брався текст
+        // з поля DocumentSaver).
         private void button6_Click(object sender, EventArgs e)
         {
-            string query = textBox2.Text;
-            if (string.IsNullOrWhiteSpace(query))
-            {
-                MessageBox.Show("������ �����!");
-                return;
-            }
-
-            DbManager.Instance.Execute(query);
+            if (!RequireText(textBox3, "Введіть запит!")) return;
+            Run(() => DbManager.Instance.Execute(textBox3.Text));
         }
 
-        private void button3_Click(object sender, EventArgs e)
-        {
-            DbManager.Instance.Execute("Update table");
-        }
+        // ─── Logger ─────────────────────────────────────────────────────────────
 
         private void button5_Click(object sender, EventArgs e)
         {
-            string log = textBox1.Text;
-            Logger.Instance.Log(log);
+            if (!RequireText(textBox1, "Введіть текст для журналу.")) return;
+            Run(() => Logger.Instance.Log(textBox1.Text));
         }
     }
 }

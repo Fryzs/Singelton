@@ -1,43 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Singelton
+﻿namespace Singelton
 {
-    public class DocumentSaver
+    /// <summary>Одинак для збереження документів у папку Docs поруч із програмою.</summary>
+    public sealed class DocumentSaver
     {
-        private static DocumentSaver _instance;
-        private static readonly object _lock = new object();
+        private static readonly Lazy<DocumentSaver> _instance = new(() => new DocumentSaver());
 
+        private const string FileName = "default.txt";
         private readonly string _folder;
 
         private DocumentSaver()
         {
-            _folder = "Docs";
-            if (!Directory.Exists(_folder))
-                Directory.CreateDirectory(_folder);
+            _folder = Path.Combine(AppContext.BaseDirectory, "Docs");
         }
 
-        public static DocumentSaver Instance
-        {
-            get
-            {
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new DocumentSaver();
-                    return _instance;
-                }
-            }
-        }
+        public static DocumentSaver Instance => _instance.Value;
 
-        public void Save( string content)
+        public void Save(string content)
         {
-            string fullPath = Path.Combine(_folder, "default.txt");
+            // Папка створюється під час збереження: якщо її видалили, поки
+            // програма працює, запис усе одно вдасться.
+            Directory.CreateDirectory(_folder);
+            string fullPath = Path.Combine(_folder, FileName);
             File.WriteAllText(fullPath, content);
-
             Logger.Instance.Log($"[DocumentSaver] Збережено файл: {fullPath}");
         }
     }

@@ -1,4 +1,4 @@
-namespace Singelton
+﻿namespace Singelton
 {
     internal static class Program
     {
